@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OrbitSyllabus — interactive concentric orbital prerequisite observatory, critical-path era timeline, and study planner for computer science and 2027 AI engineering.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta name="theme-color" content="#05070B">
+  <title>OrbitSyllabus — CS Prerequisite Observatory</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305070B' stroke='%2323304A' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%2348D6F7' stroke-width='1.2' stroke-dasharray='3 2'/%3E%3Ccircle cx='16' cy='16' r='5.8' fill='none' stroke='%23B5F24E' stroke-width='1.3'/%3E%3Ccircle cx='22.5' cy='10.2' r='2.2' fill='%23F7B94B'/%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%23F2F6FC'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#main-workspace" class="skip-link">Skip to workspace</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <button type="button" class="brand" id="btn-brand-reset" aria-label="OrbitSyllabus — reset view">
+        <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#0B111D" stroke="rgba(186,208,255,0.2)" stroke-width="1"/>
+          <circle cx="16" cy="16" r="10.2" stroke="#48D6F7" stroke-width="1.2" stroke-dasharray="3.2 2.4" opacity="0.9"/>
+          <circle cx="16" cy="16" r="5.6" stroke="#B5F24E" stroke-width="1.35" opacity="0.95"/>
+          <circle cx="23.2" cy="9.4" r="2.1" fill="#F7B94B"/>
+          <circle cx="16" cy="16" r="2.1" fill="#F2F6FC"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">OrbitSyllabus</span>
+          <span class="brand-badge">CS · 2027</span>
+        </span>
+      </button>
+
+      <nav class="view-switcher" aria-label="Primary workspace views" role="tablist">
+        <button type="button" class="view-tab is-active" role="tab" aria-selected="true" data-view="orbit" id="tab-orbit">
+          <span class="tab-glyph" aria-hidden="true">◎</span>
+          <span>Orbit</span>
+        </button>
+        <button type="button" class="view-tab" role="tab" aria-selected="false" data-view="timeline" id="tab-timeline">
+          <span class="tab-glyph" aria-hidden="true">═</span>
+          <span>Timeline</span>
+        </button>
+        <button type="button" class="view-tab" role="tab" aria-selected="false" data-view="matrix" id="tab-matrix">
+          <span class="tab-glyph" aria-hidden="true">≡</span>
+          <span>Matrix</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="cmd-trigger" id="btn-cmd" aria-label="Open command palette">
+        <span class="cmd-icon" aria-hidden="true">⌕</span>
+        <span class="cmd-label">Search topics or actions…</span>
+        <kbd class="kbd">⌘K</kbd>
+      </button>
+
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-calibrate" title="Calibrate prior knowledge">
+        <span class="btn-dot" aria-hidden="true"></span>
+        <span>Calibrate</span>
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm desktop-only" id="btn-add-topic" title="Add custom topic">+ Topic</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btn-export">Share<span class="hide-narrow"> &amp; Export</span></button>
+      <button type="button" class="btn-icon hide-mobile" id="btn-shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+    </div>
+  </header>
+
+  <main id="main-workspace" class="workspace" tabindex="-1">
+    <noscript>
+      <div class="noscript-banner">OrbitSyllabus requires JavaScript to render the interactive prerequisite observatory and schedule engine.</div>
+    </noscript>
+
+    <!-- ORBIT OBSERVATORY VIEW -->
+    <section class="view-pane is-active" id="view-orbit" aria-labelledby="tab-orbit">
+      <div class="orbit-stage" id="orbit-stage">
+        <div class="orbit-backdrop" aria-hidden="true"></div>
+
+        <!-- Compact Floating Top-Left Track & Telemetry Rail -->
+        <div class="orbit-hud-top">
+          <div class="hud-intro">
+            <p class="eyebrow">PREREQUISITE OBSERVATORY</p>
+            <h1 class="hud-title">Master CS in true order.</h1>
+          </div>
+
+          <div class="track-pills" id="track-pills" role="group" aria-label="Career tracks"></div>
+
+          <div class="hud-metrics" id="hud-metrics" aria-live="polite">
+            <div class="metric-chip">
+              <span class="metric-label">Mastered</span>
+              <span class="metric-val is-mastered" id="stat-mastered">0/22</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-label">Ready Next</span>
+              <span class="metric-val is-ready" id="stat-ready">3</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-label">Remaining</span>
+              <span class="metric-val" id="stat-hours">956h</span>
+            </div>
+            <div class="metric-chip metric-eta">
+              <span class="metric-label">Est. Finish</span>
+              <span class="metric-val" id="stat-eta">96w</span>
+            </div>
+          </div>
+
+          <div class="ring-filters" id="ring-filters" role="group" aria-label="Filter orbital rings"></div>
+        </div>
+
+        <!-- Interactive Concentric Orbital SVG Canvas -->
+        <div class="orbit-canvas-wrap" id="orbit-canvas-wrap">
+          <svg
+            id="orbit-svg"
+            class="orbit-svg"
+            viewBox="0 0 1180 1180"
+            role="img"
+            aria-label="Concentric orbital prerequisite graph for computer science and AI engineering"
+          ></svg>
+        </div>
+
+        <!-- Floating Hover Tooltip -->
+        <div class="orbit-tooltip" id="orbit-tooltip" role="tooltip" hidden></div>
+
+        <!-- Compact Bottom-Left Legend & Camera Controls -->
+        <div class="orbit-hud-bottom">
+          <div class="status-legend" aria-label="Node status legend">
+            <span class="legend-item"><i class="leg-dot leg-mastered" aria-hidden="true">✓</i>Mastered</span>
+            <span class="legend-item"><i class="leg-dot leg-studying" aria-hidden="true">◐</i>Studying</span>
+            <span class="legend-item"><i class="leg-dot leg-ready" aria-hidden="true">◇</i>Ready</span>
+            <span class="legend-item"><i class="leg-dot leg-locked" aria-hidden="true">·</i>Locked</span>
+            <span class="legend-item"><i class="leg-line leg-up" aria-hidden="true"></i>Prereq</span>
+            <span class="legend-item"><i class="leg-line leg-down" aria-hidden="true"></i>Unlocks</span>
+          </div>
+
+          <div class="camera-dock" aria-label="Canvas zoom controls">
+            <button type="button" class="dock-btn" id="btn-zoom-out" aria-label="Zoom out">−</button>
+            <button type="button" class="dock-btn dock-readout" id="btn-zoom-reset" title="Reset camera (R)">100%</button>
+            <button type="button" class="dock-btn" id="btn-zoom-in" aria-label="Zoom in">+</button>
+            <span class="dock-sep" aria-hidden="true"></span>
+            <button type="button" class="dock-btn" id="btn-critical-toggle" aria-pressed="false" title="Highlight critical path">Critical</button>
+            <button type="button" class="dock-btn" id="btn-next-ready" title="Jump to highest-leverage unlocked topic">Next Ready</button>
+          </div>
+        </div>
+
+        <!-- Subtle Dismissible First-Run Onboarding Chip -->
+        <div class="onboarding-chip" id="onboarding-chip">
+          <span>Click any orbit node to trace prerequisites · Drag to pan · <kbd class="kbd-inline">⌘K</kbd> to jump</span>
+          <button type="button" class="chip-close" id="btn-dismiss-hint" aria-label="Dismiss hint">×</button>
+        </div>
+
+        <!-- Active Focus Timer Floating Pill (visible when timer active or paused) -->
+        <button type="button" class="timer-pill" id="floating-timer-pill" hidden aria-label="Open focus timer">
+          <span class="timer-dot" aria-hidden="true"></span>
+          <span id="floating-timer-text">25:00</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ERA TIMELINE VIEW -->
+    <section class="view-pane" id="view-timeline" aria-labelledby="tab-timeline" hidden>
+      <div class="pane-shell">
+        <div class="pane-header">
+          <div>
+            <p class="eyebrow">TOPOLOGICAL ERA SCHEDULER</p>
+            <h2 class="pane-title">Scannable Semester Timeline</h2>
+            <p class="pane-sub" id="timeline-summary">Parallelizable courses grouped into prerequisite-safe eras with critical-path bottleneck tracking.</p>
+          </div>
+          <div class="pace-control">
+            <label for="pace-slider" class="pace-label">
+              Study pace: <strong id="pace-value">10h / week</strong>
+            </label>
+            <input type="range" id="pace-slider" min="3" max="40" step="1" value="10" aria-label="Weekly study hours">
+            <div class="pace-presets">
+              <button type="button" class="mini-pill" data-pace="5">5h</button>
+              <button type="button" class="mini-pill" data-pace="10">10h</button>
+              <button type="button" class="mini-pill" data-pace="20">20h</button>
+              <button type="button" class="mini-pill" data-pace="30">30h</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-track-bar" id="timeline-track-bar"></div>
+        <div class="timeline-scroll-hint" id="timeline-scroll-hint">
+          <span>Scroll horizontally to inspect all topological eras</span>
+          <div class="scroll-btns">
+            <button type="button" class="mini-pill" id="btn-tl-prev" aria-label="Scroll timeline left">← Earlier</button>
+            <button type="button" class="mini-pill" id="btn-tl-next" aria-label="Scroll timeline right">Later →</button>
+          </div>
+        </div>
+        <div class="timeline-strip-wrap">
+          <div class="timeline-strip" id="timeline-strip" aria-label="Era timeline columns"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOCUS MATRIX VIEW -->
+    <section class="view-pane" id="view-matrix" aria-labelledby="tab-matrix" hidden>
+      <div class="pane-shell">
+        <div class="pane-header">
+          <div>
+            <p class="eyebrow">READINESS LEDGER &amp; RECOMMENDER</p>
+            <h2 class="pane-title">What To Study Next</h2>
+            <p class="pane-sub">Topics ranked by unlocked leverage and critical-path impact so every study hour compounds.</p>
+          </div>
+          <div class="matrix-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-matrix-add">+ Custom Topic</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-matrix-reset">Reset Progress</button>
+          </div>
+        </div>
+
+        <!-- Bento Readiness Strip -->
+        <div class="next-deck" id="next-deck" aria-label="Recommended next topics"></div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+          <div class="search-field">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input type="search" id="matrix-search" placeholder="Filter by topic, code, domain, or prerequisite…" aria-label="Filter topics">
+          </div>
+          <div class="status-filters" id="matrix-status-filters" role="group" aria-label="Filter by status">
+            <button type="button" class="filter-pill is-active" data-status="all">All</button>
+            <button type="button" class="filter-pill" data-status="ready">◇ Ready</button>
+            <button type="button" class="filter-pill" data-status="studying">◐ Studying</button>
+            <button type="button" class="filter-pill" data-status="locked">· Locked</button>
+            <button type="button" class="filter-pill" data-status="mastered">✓ Mastered</button>
+          </div>
+          <select id="matrix-sort" class="select-input" aria-label="Sort topics">
+            <option value="ring">Sort: Orbital Tier</option>
+            <option value="leverage">Sort: Unlock Leverage</option>
+            <option value="hours">Sort: Study Hours</option>
+            <option value="difficulty">Sort: Difficulty</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Tier</th>
+                <th>Status</th>
+                <th>Prereqs</th>
+                <th>Unlocks</th>
+                <th>Hours</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody"></tbody>
+          </table>
+          <div class="empty-state" id="matrix-empty" hidden>
+            <p class="empty-title">No topics match those filters.</p>
+            <p class="empty-sub">Clear your search query or switch back to All statuses.</p>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-filters">Clear Filters</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT INSPECTOR DRAWER (Bottom Sheet on Mobile) -->
+    <aside class="inspector" id="inspector" aria-label="Topic inspector" hidden>
+      <div class="inspector-grab" aria-hidden="true"></div>
+      <div class="inspector-head">
+        <div>
+          <div class="inspector-meta" id="insp-meta"></div>
+          <h2 class="inspector-title" id="insp-title">Topic</h2>
+        </div>
+        <button type="button" class="btn-icon" id="btn-close-inspector" aria-label="Close inspector">×</button>
+      </div>
+
+      <div class="inspector-body" id="inspector-body">
+        <p class="insp-summary" id="insp-summary"></p>
+
+        <div class="status-segmented" role="group" aria-label="Set topic mastery status">
+          <button type="button" class="seg-btn" data-set-status="not_started">Not Started</button>
+          <button type="button" class="seg-btn" data-set-status="studying">◐ Studying</button>
+          <button type="button" class="seg-btn" data-set-status="mastered">✓ Mastered</button>
+        </div>
+
+        <div class="insp-kpi-row" id="insp-kpis"></div>
+
+        <div class="insp-section">
+          <div class="insp-sec-head">
+            <h3>Prerequisites Required</h3>
+            <span class="insp-sec-count" id="insp-prereq-count">0</span>
+          </div>
+          <div class="chip-list" id="insp-prereqs"></div>
+        </div>
+
+        <div class="insp-section">
+          <div class="insp-sec-head">
+            <h3>Unlocks Next</h3>
+            <span class="insp-sec-count" id="insp-unlock-count">0</span>
+          </div>
+          <div class="chip-list" id="insp-unlocks"></div>
+        </div>
+
+        <div class="insp-section" id="insp-milestones-wrap">
+          <div class="insp-sec-head">
+            <h3>Mastery Checkpoints</h3>
+            <span class="insp-sec-count" id="insp-milestone-count">0/0</span>
+          </div>
+          <ul class="milestone-list" id="insp-milestones"></ul>
+        </div>
+
+        <div class="insp-section">
+          <div class="insp-sec-head">
+            <h3>Focus Session Timer</h3>
+            <button type="button" class="link-btn" id="btn-sound-toggle" aria-pressed="true">Chime On</button>
+          </div>
+          <div class="timer-card">
+            <div class="timer-display" id="timer-display">25:00</div>
+            <div class="timer-controls">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-timer-start">Start</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-timer-reset">Reset</button>
+              <select id="timer-preset" class="select-input select-sm" aria-label="Focus timer length">
+                <option value="15">15m</option>
+                <option value="25" selected>25m</option>
+                <option value="45">45m</option>
+                <option value="60">60m</option>
+              </select>
+            </div>
+            <div class="timer-logged" id="timer-logged">0m logged on this topic</div>
+          </div>
+        </div>
+
+        <div class="insp-section" id="insp-resources-wrap">
+          <div class="insp-sec-head">
+            <h3>Curated Free Resources</h3>
+          </div>
+          <div class="resource-list" id="insp-resources"></div>
+        </div>
+
+        <div class="insp-section">
+          <div class="insp-sec-head">
+            <h3>Personal Notes</h3>
+            <span class="save-indicator" id="notes-save-indicator">Saved locally</span>
+          </div>
+          <textarea id="insp-notes" class="notes-area" rows="3" placeholder="Capture key formulas, repo links, or open questions…"></textarea>
+        </div>
+
+        <div class="insp-footer-actions" id="insp-custom-actions" hidden>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-edit-custom">Edit Topic</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-delete-custom">Delete</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- COMMAND PALETTE MODAL (⌘K) -->
+  <div class="modal-backdrop" id="modal-cmd" hidden role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="modal-panel cmd-panel">
+      <div class="cmd-input-row">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input type="text" id="cmd-input" class="cmd-input" placeholder="Type a topic, track, or command…" autocomplete="off">
+        <kbd class="kbd">Esc</kbd>
+      </div>
+      <ul class="cmd-list" id="cmd-list" role="listbox" aria-label="Search results"></ul>
+    </div>
+  </div>
+
+  <!-- DIAGNOSTIC CALIBRATE MODAL -->
+  <div class="modal-backdrop" id="modal-calibrate" hidden role="dialog" aria-modal="true" aria-labelledby="calibrate-title">
+    <div class="modal-panel modal-wide">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">15-SECOND FAST-TRACK</p>
+          <h2 id="calibrate-title">Calibrate Your Prior Knowledge</h2>
+        </div>
+        <button type="button" class="btn-icon" data-close-modal="modal-calibrate" aria-label="Close">×</button>
+      </div>
+      <p class="modal-sub">Pick a starting profile to unlock your real frontier immediately, or toggle individual foundations below.</p>
+      <div class="profile-grid" id="profile-grid"></div>
+      <div class="modal-sec-label">Quick-Toggle Core Foundations</div>
+      <div class="foundation-toggles" id="foundation-toggles"></div>
+      <div class="modal-foot">
+        <span class="modal-hint" id="calibrate-preview">0 topics marked mastered</span>
+        <div class="modal-foot-btns">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-calibrate">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-apply-calibrate">Apply &amp; View Frontier</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT CUSTOM TOPIC MODAL -->
+  <div class="modal-backdrop" id="modal-topic" hidden role="dialog" aria-modal="true" aria-labelledby="topic-modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">CYCLE-SAFE DAG AUTHORING</p>
+          <h2 id="topic-modal-title">Add Custom Topic</h2>
+        </div>
+        <button type="button" class="btn-icon" data-close-modal="modal-topic" aria-label="Close">×</button>
+      </div>
+      <form id="form-topic" class="form-stack" novalidate>
+        <input type="hidden" id="topic-edit-id">
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Topic Title *</span>
+            <input type="text" id="topic-title" required maxlength="60" placeholder="e.g. Diffusion Models">
+          </label>
+          <label class="field">
+            <span>Short Label (Orbit)</span>
+            <input type="text" id="topic-short" maxlength="16" placeholder="e.g. Diffusion">
+          </label>
+        </div>
+        <div class="form-grid-3">
+          <label class="field">
+            <span>Code</span>
+            <input type="text" id="topic-code" maxlength="12" value="AI-510">
+          </label>
+          <label class="field">
+            <span>Orbital Ring</span>
+            <select id="topic-ring">
+              <option value="0">R0 · Foundations</option>
+              <option value="1">R1 · Core Structures</option>
+              <option value="2">R2 · Systems Core</option>
+              <option value="3">R3 · Scale &amp; Intel</option>
+              <option value="4" selected>R4 · 2027 Frontier</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Est. Hours</span>
+            <input type="number" id="topic-hours" min="4" max="200" value="32">
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Domain</span>
+            <input type="text" id="topic-domain" maxlength="24" value="AI">
+          </label>
+          <label class="field">
+            <span>Difficulty (1–5)</span>
+            <select id="topic-difficulty">
+              <option value="1">1 · Intro</option>
+              <option value="2">2 · Elementary</option>
+              <option value="3" selected>3 · Intermediate</option>
+              <option value="4">4 · Advanced</option>
+              <option value="5">5 · Research</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Summary</span>
+          <textarea id="topic-summary" rows="2" maxlength="220" placeholder="What problem or intuition does this topic unlock?"></textarea>
+        </label>
+        <div class="field">
+          <span>Prerequisites (validated cycle-free)</span>
+          <div class="prereq-picker" id="topic-prereq-picker"></div>
+        </div>
+        <div class="form-error" id="topic-form-error" role="alert" hidden></div>
+        <div class="modal-foot">
+          <span class="modal-hint">Kahn's algorithm blocks circular prerequisites.</span>
+          <div class="modal-foot-btns">
+            <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-topic">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="btn-save-topic">Save Topic</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SHARE & EXPORT MODAL -->
+  <div class="modal-backdrop" id="modal-export" hidden role="dialog" aria-modal="true" aria-labelledby="export-title">
+    <div class="modal-panel modal-wide">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">PORTABLE ZERO-BACKEND SYNC</p>
+          <h2 id="export-title">Share &amp; Export Syllabus</h2>
+        </div>
+        <button type="button" class="btn-icon" data-close-modal="modal-export" aria-label="Close">×</button>
+      </div>
+      <div class="share-box">
+        <div class="share-copy">
+          <strong>Shareable Roadmap URL</strong>
+          <span>Encodes your active track, pace, progress &amp; custom topics in the URL hash (zero server upload).</span>
+        </div>
+        <div class="share-row">
+          <input type="text" id="share-url-input" readonly aria-label="Shareable URL">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-share">Copy Link</button>
+        </div>
+      </div>
+      <div class="export-grid">
+        <button type="button" class="export-card" id="btn-exp-ics">
+          <strong>Calendar (.ics)</strong>
+          <span>RFC 5545 era blocks for Google / Apple Calendar</span>
+        </button>
+        <button type="button" class="export-card" id="btn-exp-md">
+          <strong>Markdown Checklist</strong>
+          <span>Copy GitHub README checklist grouped by era</span>
+        </button>
+        <button type="button" class="export-card" id="btn-exp-csv">
+          <strong>CSV Spreadsheet</strong>
+          <span>Formula-safe tabular export of all topics</span>
+        </button>
+        <button type="button" class="export-card" id="btn-exp-json">
+          <strong>JSON Backup</strong>
+          <span>Download full state including notes &amp; hours</span>
+        </button>
+        <button type="button" class="export-card" id="btn-exp-print">
+          <strong>Print Sheet</strong>
+          <span>Editorial light-paper syllabus stylesheet</span>
+        </button>
+        <label class="export-card export-import" for="input-import-json">
+          <strong>Restore JSON</strong>
+          <span>Import &amp; validate a saved backup locally</span>
+          <input type="file" id="input-import-json" accept="application/json,.json" hidden>
+        </label>
+      </div>
+      <div class="form-error" id="export-error" role="alert" hidden></div>
+    </div>
+  </div>
+
+  <!-- KEYBOARD SHORTCUTS MODAL -->
+  <div class="modal-backdrop" id="modal-shortcuts" hidden role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+    <div class="modal-panel modal-narrow">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">NAVIGATION</p>
+          <h2 id="shortcuts-title">Keyboard Shortcuts</h2>
+        </div>
+        <button type="button" class="btn-icon" data-close-modal="modal-shortcuts" aria-label="Close">×</button>
+      </div>
+      <dl class="shortcut-list">
+        <div><dt><kbd class="kbd">⌘K</kbd> / <kbd class="kbd">/</kbd></dt><dd>Open command palette</dd></div>
+        <div><dt><kbd class="kbd">G</kbd></dt><dd>Cycle Orbit → Timeline → Matrix</dd></div>
+        <div><dt><kbd class="kbd">M</kbd></dt><dd>Toggle selected topic Mastered</dd></div>
+        <div><dt><kbd class="kbd">S</kbd></dt><dd>Mark selected topic Studying</dd></div>
+        <div><dt><kbd class="kbd">R</kbd></dt><dd>Reset orbital camera zoom &amp; pan</dd></div>
+        <div><dt><kbd class="kbd">C</kbd></dt><dd>Toggle critical-path spine</dd></div>
+        <div><dt><kbd class="kbd">1</kbd>–<kbd class="kbd">5</kbd></dt><dd>Filter orbital ring R0–R4 (0 = all)</dd></div>
+        <div><dt><kbd class="kbd">Esc</kbd></dt><dd>Close modal or inspector drawer</dd></div>
+        <div><dt><kbd class="kbd">?</kbd></dt><dd>Toggle this shortcut reference</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <!-- LIVE TOAST WITH UNDO -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-msg"></span>
+    <button type="button" class="toast-undo" id="btn-toast-undo" hidden>Undo</button>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
